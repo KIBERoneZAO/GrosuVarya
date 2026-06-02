@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Летняя Открытка для Семьи</title>
+    <style>
+        /* --- Custom Heart Cursor --- */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' style='font-size:20px'><text y='20'>💖</text></svg>") 12 12, auto;
+        }
+
+        /* --- Main Container --- */
+        .postcard {
+            width: 100vw;
+            height: 100vh;
+            background-color: #7fffd4;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Image Elements Recreation --- */
+        .item {
+            position: absolute;
+            font-size: 80px;
+            user-select: none;
+            filter: drop-shadow(3px 3px 0px rgba(0,0,0,0.1));
+        }
+
+        .pineapple { top: 30%; left: 10%; transform: rotate(-15deg); }
+        .watermelon { bottom: 15%; left: 15%; transform: rotate(-20deg); }
+        
+        /* Cat silhouette SVG */
+        .cat-silhouette {
+            position: absolute;
+            bottom: 20%;
+            right: 15%;
+            width: 120px;
+            height: 120px;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M368.6 136.6C368.6 124.6 360.3 112.6 344.1 112.6H334.2C318.6 112.6 318.1 100.8 299.4 94.1C281.6 87.7 263.1 82.7 244.2 82.7H239.8C215.2 82.7 191.6 94.1 172.7 110.4C156.5 123.9 145.7 141.6 142.3 161.8C138.2 186.3 136.3 212.5 136.3 240.5V400.5C136.3 416.3 147.7 429.4 162.7 431.5C177.7 433.6 193.4 424.8 201.3 411.6C207.8 400.8 216.6 391.7 227.1 384.5C237.1 377.6 249.1 373.5 261.3 373.5C273.5 373.5 285.4 377.6 295.4 384.5C306.1 391.7 314.9 400.8 321.4 411.6C329.4 424.8 345.1 433.6 360.1 431.5C375.1 429.4 386.5 416.3 386.5 400.5V240.5C386.5 189.6 383.2 148.6 368.6 136.6Z' fill='black'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+        }
+
+        .heart-box {
+            top: 20%;
+            right: 15%;
+            width: 80px;
+            height: 80px;
+            font-size: 60px;
+            transform: rotate(10deg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Text Elements --- */
+        .secret-box {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 3px solid #6495ed;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: #ff007f;
+            font-weight: bold;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .secret-box:hover { transform: translateX(-50%) scale(1.05); }
+        .secret-box:active { transform: translateX(-50%) scale(0.95); }
+
+        .summer-text {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #4169e1;
+            font-size: 32px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- Single Family Card --- */
+        .cards-container {
+            position: absolute;
+            bottom: 30px;
+            width: 90%;
+            display: flex;
+            justify-content: center;
+            z-index: 20;
+        }
+
+        .card {
+            background: white;
+            border: 3px solid #ff69b4;
+            border-radius: 20px;
+            padding: 20px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            transform: translateY(150px);
+            opacity: 0;
+            transition: all 0.6s ease-out;
+        }
+
+        .card.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .card h3 { margin: 0 0 10px 0; color: #ff4500; font-size: 1.5rem; }
+        .card p { margin: 0; color: #333; font-size: 16px; line-height: 1.5; }
+
+        /* --- Hidden Greeting Overlay --- */
+        .greeting-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .greeting-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .greeting-message {
+            font-size: 3rem;
+            color: #ff007f;
+            text-align: center;
+            font-weight: bold;
+            padding: 30px;
+            background: #fff0f5;
+            border-radius: 25px;
+            border: 4px dashed #ff69b4;
+            max-width: 80%;
+        }
+
+        /* --- Falling Strawberries --- */
+        .strawberry {
+            position: absolute;
+            font-size: 30px;
+            top: -50px;
+            animation: fall linear forwards;
+            z-index: 101;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* --- Flying Cats --- */
+        .flying-cat {
+            position: absolute;
+            font-size: 45px;
+            z-index: 5;
+            animation: flyCat 18s linear infinite;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        @keyframes flyCat {
+            0% { transform: translateX(-100px) translateY(0px); }
+            25% { transform: translateX(25vw) translateY(-40px); }
+            50% { transform: translateX(50vw) translateY(30px); }
+            75% { transform: translateX(75vw) translateY(-20px); }
+            100% { transform: translateX(110vw) translateY(0px); }
+        }
+
+        .close-btn {
+            margin-top: 30px;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            background: #ff69b4;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 102;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        .close-btn:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+<div class="postcard">
+    <!-- Elements from the image -->
+    <div class="item pineapple">🍍</div>
+    <div class="item watermelon">🍉</div>
+    <div class="cat-silhouette"></div>
+    
+    <!-- Heart Box -->
+    <div class="item heart-box">
+        <svg width="80" height="80" viewBox="0 0 100 100">
+            <path d="M50 90 C10 60 -10 30 15 10 C35 -10 50 20 50 20 C50 20 65 -10 85 10 C110 30 90 60 50 90 Z" fill="#00ffff" stroke="black" stroke-width="2"/>
+            <path d="M40 40 L60 40 M50 40 L50 70" stroke="purple" stroke-width="5" stroke-linecap="round"/>
+            <path d="M30 50 L50 50 L50 70 M70 50 L50 50" stroke="purple" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <!-- Texts -->
+    <div class="secret-box" id="secretBtn">секрет</div>
+    <div class="summer-text">лето</div>
+
+    <!-- One Card for Your Family -->
+    <div class="cards-container">
+        <div class="card" id="familyCard">
+            <h3>🏡 Нашей любимой семье!</h3>
+            <p>Пусть это лето будет самым сладким, ярким и счастливым! Любим вас! 💕🍉</p>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Greeting Overlay -->
+<div class="greeting-overlay" id="greetingOverlay">
+    <div class="greeting-message">
+        Поздравляем! 🍓<br>
+        <span style="font-size: 1.4rem">Желаем нашей семье самого вкусного и счастливого лета!</span>
+    </div>
+    <button class="close-btn" onclick="closeGreeting()">Закрыть</button>
+</div>
+
+<script>
+    // --- Flying Cats Logic (Proper emojis only) ---
+    function createFlyingCats() {
+        const cats = ['🐈', '🐈⬛', '🐱', '', '😻', '😽'];
+        for (let i = 0; i < 6; i++) {
+            const cat = document.createElement('div');
+            cat.classList.add('flying-cat');
+            cat.innerText = cats[Math.floor(Math.random() * cats.length)];
+            
+            cat.style.top = (10 + Math.random() * 70) + '%';
+            cat.style.animationDuration = (12 + Math.random() * 12) + 's';
+            cat.style.animationDelay = (Math.random() * 8) + 's';
+            
+            document.body.appendChild(cat);
+        }
+    }
+
+    // --- Strawberry Rain Logic ---
+    function createStrawberries() {
+        const overlay = document.getElementById('greetingOverlay');
+        // Clear old ones first
+        overlay.querySelectorAll('.strawberry').forEach(el => el.remove());
+        
+        for (let i = 0; i < 60; i++) {
+            const berry = document.createElement('div');
+            berry.classList.add('strawberry');
+            berry.innerText = '🍓';
+            berry.style.left = Math.random() * 100 + '%';
+            berry.style.animationDuration = (2 + Math.random() * 3) + 's';
+            berry.style.animationDelay = Math.random() * 2.5 + 's';
+            overlay.appendChild(berry);
+            
+            setTimeout(() => berry.remove(), 7000);
+        }
+    }
+
+    // --- Interaction Logic ---
+    const secretBtn = document.getElementById('secretBtn');
+    const overlay = document.getElementById('greetingOverlay');
+    const familyCard = document.getElementById('familyCard');
+
+    secretBtn.addEventListener('click', () => {
+        overlay.classList.add('active');
+        createStrawberries();
+
+        // Show the family card after a short delay
+        setTimeout(() => {
+            familyCard.classList.add('visible');
+        }, 800);
+    });
+
+    function closeGreeting() {
+        overlay.classList.remove('active');
+        familyCard.classList.remove('visible');
+    }
+
+    // Initialize
+    createFlyingCats();
+</script>
+
+</body>
+</html>
